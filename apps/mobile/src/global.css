@@ -1,0 +1,8 @@
+/*
+ * Order matters: the base layer tells NativeWind that dark mode is class based. Tokens imported
+ * before it would silently lose their .dark:root values.
+ */
+@import "tailwindcss/base";
+@import "@repo/design-tokens/tokens.css";
+@import "tailwindcss/components";
+@import "tailwindcss/utilities";

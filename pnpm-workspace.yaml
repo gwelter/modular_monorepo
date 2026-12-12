@@ -1,0 +1,25 @@
+packages:
+  - apps/*
+  - packages/*
+
+# Versions used by more than one workspace live here, so they can only be bumped together.
+catalog:
+  "@tanstack/react-query": ^5.108.7
+  "@types/bun": ^1.4.5
+  "@types/react": ~19.3.0
+  "@hookform/resolvers": ^7.0.0
+  hono: ^5.0.1
+  oxfmt: ^0.82.0
+  oxlint: ^1.97.0
+  # React and TypeScript follow the versions pinned by the Expo SDK (see apps/mobile).
+  react: 19.3.0
+  react-dom: 19.3.0
+  react-hook-form: ^7.93.0
+  typescript: ~6.0.3
+  zod: ^4.6.7
+  zustand: ^5.1.0
+
+# pnpm blocks dependency install scripts unless they are reviewed here.
+allowBuilds:
+  # Its postinstall is only a startup optimization.
+  esbuild: false

@@ -1,0 +1,94 @@
+# My App
+
+TypeScript monorepo with a Bun + Hono API, a React web app and an Expo mobile app. The stack and the
+reasons behind it are in [Architecture.md](Architecture.md).
+
+## Start a new project from this template
+
+```sh
+pnpm rename-project acme-store com.acme.store   # names, database, bundle id
+cp .env.example .env
+pnpm install
+pnpm db:up && pnpm db:migrate
+pnpm dev                                        # API on :3000, web on :5173
+pnpm dev:mobile                                 # Expo, in a second terminal
+```
+
+You need Node 24.3+, Bun 1.4.5+, pnpm 12 and Docker. Port 5432 already taken? Change `POSTGRES_PORT`
+and `DATABASE_URL` in `.env`.
+
+Internal packages are named `@repo/*` and never need renaming.
+
+## Commands
+
+| Command                 | What it does                                              |
+| ----------------------- | --------------------------------------------------------- |
+| `pnpm check`            | Format check, lint, typecheck and unit tests              |
+| `pnpm lint:fix`         | Fix lint problems (`pnpm format` formats)                 |
+| `pnpm test:integration` | Repository tests against Postgres, rolled back afterwards |
+| `pnpm test:e2e`         | Playwright, starts the API and web app if needed          |
+| `pnpm build`            | Build the API and the web app                             |
+| `pnpm db:generate`      | Create a SQL migration from the Drizzle schema            |
+| `pnpm db:migrate`       | Apply migrations                                          |
+| `pnpm db:studio`        | Open Drizzle Studio                                       |
+
+End-to-end tests add users to the database in `DATABASE_URL`. Before the first run, install the
+browser with `pnpm --filter @repo/web exec playwright install chromium`.
+
+## Layout
+
+| Path                     | Contents                                                     |
+| ------------------------ | ------------------------------------------------------------ |
+| `apps/api`               | Hono API: `routes` → `service` → `repository` per module     |
+| `apps/web`               | React, Vite, TanStack Router, shadcn/ui                      |
+| `apps/mobile`            | Expo, Expo Router, NativeWind                                |
+| `packages/contracts`     | Zod schemas and DTOs shared by the API and both clients      |
+| `packages/api-client`    | Typed Hono RPC client and `ApiError`                         |
+| `packages/queries`       | TanStack Query options and hooks                             |
+| `packages/state`         | Zustand stores, with storage injected per platform           |
+| `packages/design-tokens` | Colors and sizes, written in TypeScript and generated as CSS |
+| `packages/utils`         | Shared helpers                                               |
+| `packages/*-config`      | TypeScript, oxlint and oxfmt settings                        |
+
+## Add a feature
+
+`users` is a complete example. Copy its shape:
+
+1. **Contract:** schemas in `packages/contracts/src/<feature>.ts`.
+2. **Table:** `apps/api/src/db/schema/<feature>.ts`, then `pnpm db:generate --name=<change>`. Review
+   and commit the SQL.
+3. **API:** `apps/api/src/modules/<feature>/`. Wire the service in `src/index.ts` and chain the
+   routes in `src/app.ts`.
+4. **Hooks:** `packages/queries/src/<feature>.ts`.
+5. **Screens:** `apps/web/src/features/<feature>` and `apps/mobile/src/features/<feature>`.
+
+Web components come from shadcn: `cd apps/web && pnpm dlx shadcn@latest add dialog`.
+
+After editing `packages/design-tokens/src`, run `pnpm --filter @repo/design-tokens generate`.
+
+## Things to know
+
+- **Client types come from the API's generated declarations.** `pnpm dev` keeps them current. If the
+  editor shows stale routes, run `pnpm --filter @repo/api build:types`.
+- **Never break a released route.** Mobile builds in the wild keep calling `/v1`, so add fields or add
+  `/v2`.
+- **React, React Native and TypeScript versions follow the Expo SDK.** Upgrade with
+  `pnpm --filter @repo/mobile exec expo install --fix`, then match the catalog in
+  `pnpm-workspace.yaml`.
+- **Mobile uses Tailwind 3, web uses Tailwind 4.** NativeWind 4 requires it. Both read the same
+  tokens.
+- **pnpm refuses packages published less than a day ago.** If an install fails for that reason, use
+  the previous version or wait.
+
+## Deploy
+
+- **API:** `docker build -f apps/api/Dockerfile -t api .`. Set `DATABASE_URL` and `CORS_ORIGINS`.
+  Probes are `/health` and `/health/ready`.
+- **Migrations:** run the _Migrate database_ workflow before deploying the API.
+- **Web:** `pnpm --filter @repo/web build` with `VITE_API_URL` set, then host `apps/web/dist` as a
+  single-page app (fall back to `index.html`).
+- **Mobile:** run `eas init` in `apps/mobile`, set `EXPO_PUBLIC_API_URL` in each EAS environment, then
+  `eas build`.
+
+Authentication is not included. The API client already sends the token stored by
+`apps/mobile/src/lib/access-token.ts`, if there is one.

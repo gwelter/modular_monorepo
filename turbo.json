@@ -1,0 +1,40 @@
+{
+  "$schema": "https://turborepo.dev/schema.json",
+  "globalDependencies": [".env"],
+  "tasks": {
+    "build:types": {
+      "dependsOn": ["^build:types"],
+      "outputs": ["dist/types/**"]
+    },
+    "build": {
+      "dependsOn": ["^build", "^build:types"],
+      "env": ["VITE_*"],
+      "outputs": ["dist/**", "!dist/types/**"]
+    },
+    "typecheck": {
+      "dependsOn": ["^build:types"]
+    },
+    "test": {
+      "dependsOn": ["^build:types"]
+    },
+    "test:integration": {
+      "cache": false,
+      "passThroughEnv": ["DATABASE_URL"]
+    },
+    "test:e2e": {
+      "cache": false,
+      "dependsOn": ["^build:types"],
+      "passThroughEnv": ["CI", "DATABASE_URL", "PLAYWRIGHT_*"]
+    },
+    "dev": {
+      "cache": false,
+      "persistent": true,
+      "dependsOn": ["^build:types"],
+      "passThroughEnv": ["*"]
+    },
+    "dev:types": {
+      "cache": false,
+      "persistent": true
+    }
+  }
+}

@@ -1,0 +1,18 @@
+{
+  "extends": ["expo/tsconfig.base", "@repo/typescript-config/react.json"],
+  "compilerOptions": {
+    "lib": ["ES2023", "DOM"],
+    "customConditions": ["react-native"],
+    "paths": {
+      "@/*": ["./src/*"]
+    }
+  },
+  "include": [
+    "src",
+    "types",
+    "tailwind.config.ts",
+    ".expo/types/**/*.ts",
+    "expo-env.d.ts",
+    "nativewind-env.d.ts"
+  ]
+}

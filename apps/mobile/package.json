@@ -1,0 +1,50 @@
+{
+  "name": "@repo/mobile",
+  "version": "0.0.0",
+  "private": true,
+  "main": "expo-router/entry",
+  "scripts": {
+    "start": "expo start",
+    "ios": "expo start --ios",
+    "android": "expo start --android",
+    "typecheck": "tsc",
+    "bundle": "expo export --platform ios --platform android --output-dir dist",
+    "doctor": "expo install --check"
+  },
+  "dependencies": {
+    "@hookform/resolvers": "catalog:",
+    "@react-native-async-storage/async-storage": "2.2.0",
+    "@repo/api-client": "workspace:*",
+    "@repo/contracts": "workspace:*",
+    "@repo/design-tokens": "workspace:*",
+    "@repo/queries": "workspace:*",
+    "@repo/state": "workspace:*",
+    "@repo/utils": "workspace:*",
+    "@tanstack/react-query": "catalog:",
+    "expo": "~58.1.2",
+    "expo-constants": "~58.0.16",
+    "expo-linking": "~58.0.17",
+    "expo-router": "~58.0.35",
+    "expo-secure-store": "~58.0.4",
+    "expo-splash-screen": "~58.0.15",
+    "expo-status-bar": "~58.0.6",
+    "expo-system-ui": "~58.0.7",
+    "nativewind": "4.2.7",
+    "react": "catalog:",
+    "react-hook-form": "catalog:",
+    "react-native": "0.88.2",
+    "react-native-css-interop": "0.2.7",
+    "react-native-reanimated": "4.7.1",
+    "react-native-safe-area-context": "~5.11.1",
+    "react-native-screens": "~4.31.0",
+    "react-native-worklets": "0.13.0"
+  },
+  "devDependencies": {
+    "@react-native/metro-config": "0.88.2",
+    "@repo/typescript-config": "workspace:*",
+    "@types/react": "catalog:",
+    "babel-preset-expo": "~58.0.0",
+    "tailwindcss": "^3.4.19",
+    "typescript": "catalog:"
+  }
+}

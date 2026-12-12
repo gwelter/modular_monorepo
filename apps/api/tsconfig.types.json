@@ -1,0 +1,14 @@
+{
+  // Emits the declarations that @repo/api-client consumes through "@repo/api/app-type".
+  // Clients get the inferred routes without type-checking the API source or its Bun globals.
+  "extends": "./tsconfig.json",
+  "compilerOptions": {
+    "noEmit": false,
+    "declaration": true,
+    "emitDeclarationOnly": true,
+    // Workspace packages are consumed as source, so the root must contain them as well.
+    "rootDir": "../..",
+    "outDir": "dist/types"
+  },
+  "include": ["src/app.ts"]
+}
