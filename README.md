@@ -6,12 +6,12 @@ reasons behind it are in [Architecture.md](Architecture.md).
 ## Start a new project from this template
 
 ```sh
-pnpm rename-project acme-store com.acme.store   # names, database, bundle id
+bun scripts/rename-project.ts acme-store com.acme.store   # names, database, bundle id
 cp .env.example .env
 pnpm install
-pnpm db:up && pnpm db:migrate
-pnpm dev                                        # API on :3000, web on :5173
-pnpm dev:mobile                                 # Expo, in a second terminal
+pnpm turbo db:up && pnpm turbo db:migrate
+pnpm turbo dev                                            # API on :3000, web on :5173
+pnpm turbo dev:mobile                                     # Expo, in a second terminal
 ```
 
 You need Node 24.3+, Bun 1.4.5+, pnpm 12 and Docker. Port 5432 already taken? Change `POSTGRES_PORT`
@@ -21,16 +21,30 @@ Internal packages are named `@repo/*` and never need renaming.
 
 ## Commands
 
-| Command                 | What it does                                              |
-| ----------------------- | --------------------------------------------------------- |
-| `pnpm check`            | Format check, lint, typecheck and unit tests              |
-| `pnpm lint:fix`         | Fix lint problems (`pnpm format` formats)                 |
-| `pnpm test:integration` | Repository tests against Postgres, rolled back afterwards |
-| `pnpm test:e2e`         | Playwright, starts the API and web app if needed          |
-| `pnpm build`            | Build the API and the web app                             |
-| `pnpm db:generate`      | Create a SQL migration from the Drizzle schema            |
-| `pnpm db:migrate`       | Apply migrations                                          |
-| `pnpm db:studio`        | Open Drizzle Studio                                       |
+Every script runs through Turborepo, which first builds whatever the task depends on, or restores it
+from cache. The root `package.json` has no scripts. With turbo installed globally
+(`pnpm add --global turbo`) you can drop the `pnpm` prefix.
+
+| Command                                       | What it does                                              |
+| --------------------------------------------- | --------------------------------------------------------- |
+| `pnpm turbo dev`                              | API and web app, with the API types kept current          |
+| `pnpm turbo dev:mobile`                       | Expo                                                      |
+| `pnpm turbo format:check lint typecheck test` | Everything to run before pushing                          |
+| `pnpm turbo lint:fix`                         | Fix lint problems (`pnpm turbo format` formats)           |
+| `pnpm turbo test:integration`                 | Repository tests against Postgres, rolled back afterwards |
+| `pnpm turbo test:e2e`                         | Playwright, starts the API and web app if needed          |
+| `pnpm turbo build`                            | Build the API and the web app                             |
+| `pnpm turbo bundle`                           | Export the mobile JavaScript bundles                      |
+| `pnpm turbo db:up`                            | Start Postgres in Docker (`db:down` stops it)             |
+| `pnpm turbo db:generate`                      | Create a SQL migration from the Drizzle schema            |
+| `pnpm turbo db:migrate`                       | Apply migrations                                          |
+| `pnpm turbo db:studio`                        | Open Drizzle Studio                                       |
+
+Add `--filter=@repo/web` to run a task for one package and its dependencies. Arguments for the script
+itself go after `--`.
+
+Tasks open in turbo's terminal UI. To type into one, for example Expo shortcuts or Drizzle's rename
+questions, select it and press `i`. `Ctrl+Z` goes back to the task list.
 
 End-to-end tests add users to the database in `DATABASE_URL`. Before the first run, install the
 browser with `pnpm --filter @repo/web exec playwright install chromium`.
@@ -55,8 +69,8 @@ browser with `pnpm --filter @repo/web exec playwright install chromium`.
 `users` is a complete example. Copy its shape:
 
 1. **Contract:** schemas in `packages/contracts/src/<feature>.ts`.
-2. **Table:** `apps/api/src/db/schema/<feature>.ts`, then `pnpm db:generate --name=<change>`. Review
-   and commit the SQL.
+2. **Table:** `apps/api/src/db/schema/<feature>.ts`, then
+   `pnpm turbo db:generate -- --name=<change>`. Review and commit the SQL.
 3. **API:** `apps/api/src/modules/<feature>/`. Wire the service in `src/index.ts` and chain the
    routes in `src/app.ts`.
 4. **Hooks:** `packages/queries/src/<feature>.ts`.
@@ -64,12 +78,13 @@ browser with `pnpm --filter @repo/web exec playwright install chromium`.
 
 Web components come from shadcn: `cd apps/web && pnpm dlx shadcn@latest add dialog`.
 
-After editing `packages/design-tokens/src`, run `pnpm --filter @repo/design-tokens generate`.
+After editing `packages/design-tokens/src`, run `pnpm turbo build:tokens` and commit
+`tokens.css`. `dev` and `build` also regenerate it when they start.
 
 ## Things to know
 
-- **Client types come from the API's generated declarations.** `pnpm dev` keeps them current. If the
-  editor shows stale routes, run `pnpm --filter @repo/api build:types`.
+- **Client types come from the API's generated declarations.** `pnpm turbo dev` keeps them current.
+  If the editor shows stale routes, run `pnpm turbo build:types`.
 - **Never break a released route.** Mobile builds in the wild keep calling `/v1`, so add fields or add
   `/v2`.
 - **React, React Native and TypeScript versions follow the Expo SDK.** Upgrade with
@@ -85,8 +100,8 @@ After editing `packages/design-tokens/src`, run `pnpm --filter @repo/design-toke
 - **API:** `docker build -f apps/api/Dockerfile -t api .`. Set `DATABASE_URL` and `CORS_ORIGINS`.
   Probes are `/health` and `/health/ready`.
 - **Migrations:** run the _Migrate database_ workflow before deploying the API.
-- **Web:** `pnpm --filter @repo/web build` with `VITE_API_URL` set, then host `apps/web/dist` as a
-  single-page app (fall back to `index.html`).
+- **Web:** `pnpm turbo build --filter=@repo/web` with `VITE_API_URL` set, then host
+  `apps/web/dist` as a single-page app (fall back to `index.html`).
 - **Mobile:** run `eas init` in `apps/mobile`, set `EXPO_PUBLIC_API_URL` in each EAS environment, then
   `eas build`.
 

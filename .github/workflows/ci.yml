@@ -19,11 +19,11 @@ jobs:
       - uses: actions/checkout@v7
       - uses: ./.github/actions/setup
       - run: cp .env.example .env
-      - run: pnpm format:check
-      - run: pnpm lint
-      - run: pnpm typecheck
-      - run: pnpm test
-      - run: pnpm build
+      - run: pnpm turbo format:check
+      - run: pnpm turbo lint
+      - run: pnpm turbo typecheck
+      - run: pnpm turbo test
+      - run: pnpm turbo build
 
   e2e:
     runs-on: ubuntu-latest
@@ -45,14 +45,14 @@ jobs:
       - run: cp .env.example .env
       - name: Check that the migrations match the schema
         run: |
-          pnpm --filter @repo/api db:check
-          pnpm db:generate
+          pnpm turbo db:check
+          pnpm turbo db:generate
           git add --all apps/api/migrations
           git diff --cached --exit-code -- apps/api/migrations
-      - run: pnpm db:migrate
-      - run: pnpm test:integration
+      - run: pnpm turbo db:migrate
+      - run: pnpm turbo test:integration
       - run: pnpm --filter @repo/web exec playwright install --with-deps chromium
-      - run: pnpm test:e2e
+      - run: pnpm turbo test:e2e
       - uses: actions/upload-artifact@v7
         if: failure()
         with:
@@ -64,7 +64,7 @@ jobs:
     steps:
       - uses: actions/checkout@v7
       - uses: ./.github/actions/setup
-      - run: pnpm --filter @repo/mobile bundle
+      - run: pnpm turbo bundle
 
   docker:
     runs-on: ubuntu-latest

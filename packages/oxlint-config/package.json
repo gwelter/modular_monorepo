@@ -6,6 +6,10 @@
   "exports": {
     ".": "./index.ts"
   },
+  "scripts": {
+    "lint": "cd ../.. && oxlint --deny-warnings",
+    "lint:fix": "cd ../.. && oxlint --fix"
+  },
   "dependencies": {
     "oxlint": "catalog:"
   }

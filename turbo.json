@@ -1,15 +1,37 @@
 {
   "$schema": "https://turborepo.dev/schema.json",
+  "ui": "tui",
   "globalDependencies": [".env"],
   "tasks": {
+    "build:tokens": {
+      "inputs": ["src/**", "scripts/**"],
+      "outputs": ["tokens.css"]
+    },
     "build:types": {
       "dependsOn": ["^build:types"],
       "outputs": ["dist/types/**"]
     },
     "build": {
-      "dependsOn": ["^build", "^build:types"],
+      "dependsOn": ["^build", "^build:types", "^build:tokens"],
       "env": ["VITE_*"],
       "outputs": ["dist/**", "!dist/types/**"]
+    },
+    "bundle": {
+      "dependsOn": ["^build:types", "^build:tokens"],
+      "env": ["EXPO_PUBLIC_*"],
+      "outputs": ["dist/**"]
+    },
+    "lint": {
+      "cache": false
+    },
+    "lint:fix": {
+      "cache": false
+    },
+    "format": {
+      "cache": false
+    },
+    "format:check": {
+      "cache": false
     },
     "typecheck": {
       "dependsOn": ["^build:types"]
@@ -23,18 +45,51 @@
     },
     "test:e2e": {
       "cache": false,
-      "dependsOn": ["^build:types"],
+      "dependsOn": ["^build:types", "^build:tokens"],
       "passThroughEnv": ["CI", "DATABASE_URL", "PLAYWRIGHT_*"]
     },
     "dev": {
       "cache": false,
       "persistent": true,
-      "dependsOn": ["^build:types"],
+      "dependsOn": ["^build:types", "^build:tokens"],
+      "with": ["@repo/api#dev:types"],
       "passThroughEnv": ["*"]
     },
     "dev:types": {
       "cache": false,
       "persistent": true
+    },
+    "dev:mobile": {
+      "cache": false,
+      "persistent": true,
+      "dependsOn": ["^build:types", "^build:tokens"],
+      "passThroughEnv": ["*"]
+    },
+    "db:up": {
+      "cache": false,
+      "passThroughEnv": ["POSTGRES_PORT", "DOCKER_*", "COMPOSE_*"]
+    },
+    "db:down": {
+      "cache": false,
+      "passThroughEnv": ["POSTGRES_PORT", "DOCKER_*", "COMPOSE_*"]
+    },
+    "db:check": {
+      "cache": false,
+      "passThroughEnv": ["DATABASE_URL"]
+    },
+    "db:generate": {
+      "cache": false,
+      "persistent": true,
+      "passThroughEnv": ["DATABASE_URL"]
+    },
+    "db:migrate": {
+      "cache": false,
+      "passThroughEnv": ["DATABASE_URL"]
+    },
+    "db:studio": {
+      "cache": false,
+      "persistent": true,
+      "passThroughEnv": ["DATABASE_URL"]
     }
   }
 }

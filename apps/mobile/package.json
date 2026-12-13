@@ -4,7 +4,7 @@
   "private": true,
   "main": "expo-router/entry",
   "scripts": {
-    "start": "expo start",
+    "dev:mobile": "expo start",
     "ios": "expo start --ios",
     "android": "expo start --android",
     "typecheck": "tsc",

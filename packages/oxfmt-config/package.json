@@ -6,6 +6,10 @@
   "exports": {
     ".": "./index.ts"
   },
+  "scripts": {
+    "format": "cd ../.. && oxfmt",
+    "format:check": "cd ../.. && oxfmt --check"
+  },
   "dependencies": {
     "oxfmt": "catalog:"
   }

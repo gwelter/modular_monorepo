@@ -1,14 +1,14 @@
 /**
  * Replaces the template's placeholder names. Run once, right after copying the template:
  *
- *   pnpm rename-project acme-store com.acme.store
+ *   bun scripts/rename-project.ts acme-store com.acme.store
  */
 import { Glob } from "bun";
 
 const [name, bundleId] = process.argv.slice(2);
 
 if (!name || !/^[a-z][a-z0-9]*(-[a-z0-9]+)*$/.test(name)) {
-  console.error("Usage: pnpm rename-project <kebab-case-name> [bundle.id]");
+  console.error("Usage: bun scripts/rename-project.ts <kebab-case-name> [bundle.id]");
   process.exit(1);
 }
 if (bundleId && !/^[a-z][a-z0-9]*(\.[a-z][a-z0-9]*)+$/.test(bundleId)) {

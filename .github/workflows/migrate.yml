@@ -29,6 +29,6 @@ jobs:
     steps:
       - uses: actions/checkout@v7
       - uses: ./.github/actions/setup
-      - run: pnpm db:migrate
+      - run: pnpm turbo db:migrate
         env:
           DATABASE_URL: ${{ secrets.DATABASE_URL }}
