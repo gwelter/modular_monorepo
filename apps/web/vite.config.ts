@@ -16,6 +16,8 @@ export default defineConfig(({ command, mode }) => {
 
   return {
     envDir,
+    // Playwright runs its own server, possibly next to `dev`. They must not share a cache.
+    cacheDir: mode === "e2e" ? "node_modules/.vite-e2e" : undefined,
     plugins: [
       // Must come before the React plugin.
       tanstackRouter({ target: "react", autoCodeSplitting: true }),

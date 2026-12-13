@@ -17,5 +17,36 @@ services:
       timeout: 5s
       retries: 15
 
+  # Development only. Deployments use the final stage of apps/api/Dockerfile.
+  api:
+    build:
+      context: .
+      dockerfile: apps/api/Dockerfile
+      target: dev
+    init: true
+    ports:
+      - "${PORT:-3000}:3000"
+    env_file:
+      - path: .env
+        required: false
+    environment:
+      PORT: 3000
+      # Containers reach Postgres by service name, whatever POSTGRES_PORT is on the host.
+      DATABASE_URL: postgres://postgres:postgres@postgres:5432/my_app
+    depends_on:
+      postgres:
+        condition: service_healthy
+    develop:
+      watch:
+        - action: sync
+          path: ./apps/api/src
+          target: /repo/apps/api/src
+        - action: sync
+          path: ./packages/contracts/src
+          target: /repo/packages/contracts/src
+        # Dependencies changed: reinstall them in a new image.
+        - action: rebuild
+          path: ./pnpm-lock.yaml
+
 volumes:
   postgres-data:

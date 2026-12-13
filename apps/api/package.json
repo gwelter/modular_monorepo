@@ -9,19 +9,21 @@
     }
   },
   "scripts": {
-    "dev": "bun --env-file=../../.env --watch src/index.ts | pino-pretty",
+    "dev": "docker compose up --build --watch --no-log-prefix api | pino-pretty",
     "dev:types": "tsc -p tsconfig.types.json --watch --preserveWatchOutput",
     "build": "bun build src/index.ts --target=bun --sourcemap=linked --outdir=dist",
     "build:types": "tsc -p tsconfig.types.json",
     "start": "bun dist/index.js",
     "typecheck": "tsc",
     "test": "bun test tests/unit",
-    "test:integration": "bun --env-file=../../.env test tests/integration",
-    "db:up": "docker compose up -d --wait",
+    "test:integration": "bun --env-file=../../.env scripts/with-test-database.ts bun test tests/integration",
+    "start:test": "bun --env-file=../../.env scripts/with-test-database.ts bun src/index.ts",
+    "db:up": "docker compose up -d --wait postgres",
     "db:down": "docker compose down",
     "db:generate": "drizzle-kit generate",
     "db:check": "drizzle-kit check",
     "db:migrate": "drizzle-kit migrate",
+    "db:migrate:test": "bun --env-file=../../.env scripts/with-test-database.ts drizzle-kit migrate",
     "db:studio": "drizzle-kit studio"
   },
   "dependencies": {

@@ -27,15 +27,15 @@ from cache. The root `package.json` has no scripts. With turbo installed globall
 
 | Command                                       | What it does                                              |
 | --------------------------------------------- | --------------------------------------------------------- |
-| `pnpm turbo dev`                              | API and web app, with the API types kept current          |
+| `pnpm turbo dev`                              | API (in Docker) and web app, with the API types current   |
 | `pnpm turbo dev:mobile`                       | Expo                                                      |
 | `pnpm turbo format:check lint typecheck test` | Everything to run before pushing                          |
 | `pnpm turbo lint:fix`                         | Fix lint problems (`pnpm turbo format` formats)           |
-| `pnpm turbo test:integration`                 | Repository tests against Postgres, rolled back afterwards |
-| `pnpm turbo test:e2e`                         | Playwright, starts the API and web app if needed          |
+| `pnpm turbo test:integration`                 | Repository tests against the test database, rolled back   |
+| `pnpm turbo test:e2e`                         | Playwright, with its own API and web app                  |
 | `pnpm turbo build`                            | Build the API and the web app                             |
 | `pnpm turbo bundle`                           | Export the mobile JavaScript bundles                      |
-| `pnpm turbo db:up`                            | Start Postgres in Docker (`db:down` stops it)             |
+| `pnpm turbo db:up`                            | Start Postgres in Docker (`db:down` stops it and the API) |
 | `pnpm turbo db:generate`                      | Create a SQL migration from the Drizzle schema            |
 | `pnpm turbo db:migrate`                       | Apply migrations                                          |
 | `pnpm turbo db:studio`                        | Open Drizzle Studio                                       |
@@ -46,8 +46,10 @@ itself go after `--`.
 Tasks open in turbo's terminal UI. To type into one, for example Expo shortcuts or Drizzle's rename
 questions, select it and press `i`. `Ctrl+Z` goes back to the task list.
 
-End-to-end tests add users to the database in `DATABASE_URL`. Before the first run, install the
-browser with `pnpm --filter @repo/web exec playwright install chromium`.
+Integration and end-to-end tests need Postgres running (`db:up`). They use their own database, named
+like the one in `DATABASE_URL` plus `_test`, which is created and migrated automatically. End-to-end
+tests start the API on :3100 and the web app on :5174, so `dev` can keep running. Before the first
+run, install the browser with `pnpm --filter @repo/web exec playwright install chromium`.
 
 ## Layout
 
@@ -83,6 +85,13 @@ After editing `packages/design-tokens/src`, run `pnpm turbo build:tokens` and co
 
 ## Things to know
 
+- **In development the API runs in Docker and reloads on save.** Compose Watch copies changes from
+  `apps/api/src` and `packages/contracts/src` into the container, and rebuilds the image when
+  `pnpm-lock.yaml` changes. If the API starts using another workspace package, add it to
+  `apps/api/Dockerfile` and to `develop.watch` in `docker-compose.yml`. Restart `dev` after editing
+  `.env`.
+- **The development API always uses the Compose Postgres.** `DATABASE_URL` in `.env` is for commands
+  that run on your machine: migrations, Drizzle Studio and tests (which add `_test` to its name).
 - **Client types come from the API's generated declarations.** `pnpm turbo dev` keeps them current.
   If the editor shows stale routes, run `pnpm turbo build:types`.
 - **Never break a released route.** Mobile builds in the wild keep calling `/v1`, so add fields or add

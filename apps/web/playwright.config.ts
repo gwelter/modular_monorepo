@@ -2,28 +2,36 @@ import { defineConfig, devices } from "@playwright/test";
 
 const isCI = Boolean(process.env.CI);
 
+const API_PORT = 3100;
+const WEB_PORT = 5174;
+const apiUrl = `http://localhost:${API_PORT}`;
+const webUrl = `http://localhost:${WEB_PORT}`;
+
 export default defineConfig({
   testDir: "e2e",
   forbidOnly: isCI,
   retries: isCI ? 2 : 0,
   reporter: isCI ? [["github"], ["html", { open: "never" }]] : "list",
   use: {
-    baseURL: "http://localhost:5173",
+    baseURL: webUrl,
     trace: "on-first-retry",
   },
   projects: [{ name: "chromium", use: devices["Desktop Chrome"] }],
-  // Needs a migrated database. Locally, servers that are already running are reused.
+  // Separate ports and a separate database, so tests never touch development data, even while
+  // `dev` is running.
   webServer: [
     {
-      command: "bun --env-file=../../.env src/index.ts",
+      command: "pnpm start:test",
       cwd: "../api",
-      url: "http://localhost:3000/health/ready",
-      reuseExistingServer: !isCI,
+      url: `${apiUrl}/health/ready`,
+      env: { PORT: String(API_PORT), CORS_ORIGINS: webUrl },
+      reuseExistingServer: false,
     },
     {
-      command: "pnpm dev",
-      url: "http://localhost:5173",
-      reuseExistingServer: !isCI,
+      command: `pnpm exec vite --mode e2e --port ${WEB_PORT}`,
+      url: webUrl,
+      env: { VITE_API_URL: apiUrl },
+      reuseExistingServer: false,
     },
   ],
 });

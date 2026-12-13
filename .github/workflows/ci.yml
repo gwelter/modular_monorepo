@@ -49,7 +49,6 @@ jobs:
           pnpm turbo db:generate
           git add --all apps/api/migrations
           git diff --cached --exit-code -- apps/api/migrations
-      - run: pnpm turbo db:migrate
       - run: pnpm turbo test:integration
       - run: pnpm --filter @repo/web exec playwright install --with-deps chromium
       - run: pnpm turbo test:e2e
